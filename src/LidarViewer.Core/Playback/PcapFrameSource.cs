@@ -30,13 +30,11 @@ public sealed class PcapFrameSource : IFrameSource
 
         double origin = 0;
         int lastAzimuth = -1;
+        int udpPackets = 0;
         foreach (PcapPacket packet in PcapReader.ReadUdpPackets(path))
         {
-            if (packet.Offset < 0 || packet.Payload.Length != VelodyneDecoder.PacketSize)
-                continue;
-
-            ushort header = BinaryPrimitives.ReadUInt16LittleEndian(packet.Payload);
-            if (header != VelodyneDecoder.UpperBank && header != VelodyneDecoder.LowerBank)
+            udpPackets++;
+            if (packet.Offset < 0 || !VelodyneDecoder.IsDataPacket(packet.Payload))
                 continue;
 
             if (offsets.Count == 0)
@@ -52,8 +50,9 @@ public sealed class PcapFrameSource : IFrameSource
         }
 
         if (offsets.Count == 0)
-            throw new InvalidDataException(
-                "W pliku nie znaleziono pakietów danych Velodyne (UDP, 1206 B).");
+            throw new InvalidDataException(udpPackets == 0
+                ? "W pliku nie znaleziono pakietów danych Velodyne (UDP, 1206 B) - nagranie jest puste."
+                : $"W pliku nie znaleziono pakietów danych Velodyne (UDP, 1206 B) - jest {udpPackets:N0} pakietów UDP innego formatu.");
 
         frameStarts.Add(offsets.Count);
         _offsets = offsets.ToArray();

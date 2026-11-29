@@ -120,6 +120,7 @@ public partial class MainViewModel
         if (_receiver is null)
             return;
 
+        StopRecording();
         _receiver.CloudUpdated -= ReceiveLiveCloud;
         _receiver.Faulted -= ReceiveLiveFault;
         _receiver.PacketReceived -= RecordRawPacket;
@@ -211,8 +212,14 @@ public partial class MainViewModel
 
     partial void OnLiveProtocolChanged(LiveProtocol value)
     {
+        OnPropertyChanged(nameof(RecordsRawPackets));
+        OnPropertyChanged(nameof(CanStartRecording));
+
         if (_receiver is null)
             return;
+
+        if (value != LiveProtocol.VelodyneVlp16)
+            StopRecording();
 
         _receiver.CloudUpdated -= ReceiveLiveCloud;
         _receiver.Faulted -= ReceiveLiveFault;
