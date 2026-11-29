@@ -1,6 +1,6 @@
 # LidarViewer
 
-Przegladarka chmur punktow z czujnikow lidar. Aplikacja desktopowa (.NET 10, Avalonia 12,
+Przegladarka chmur punktow z czujnikow lidar. Aplikacja desktopowa (.NET 9, Avalonia 12,
 OpenGL) do odtwarzania plikow i nagran z chmurami punktow, ogladania ich w 2D i 3D,
 filtrowania, podlaczenia do czujnika Velodyne na zywo przez UDP oraz nagrywania i eksportu.
 
@@ -23,14 +23,20 @@ Zaimplementowane na branchu `feat/lidar-toolkit`:
 
 ## Uruchomienie
 
+Wymagane SDK .NET 9 lub nowsze (SDK 10 tez zbuduje projekt).
+
 ```bash
 dotnet run --project src/LidarViewer.App
 ```
 
+Visual Studio 2022 (17.12 lub nowsze, obciazenie „.NET desktop development”): otworz
+`LidarViewer.sln` i uruchom F5 (projektem startowym jest `LidarViewer.App`). Plik
+`LidarViewer.slnx` jest dla Ridera / VS 2026 / `dotnet` CLI - oba zawieraja te same projekty.
+
 Testy:
 
 ```bash
-dotnet test LidarViewer.slnx
+dotnet test LidarViewer.sln
 ```
 
 Na macOS aplikacja wymusza renderowanie przez OpenGL (`AvaloniaNativeRenderingMode.OpenGl`),

@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <!-- .NET 9 (zgodnosc z Visual Studio 2022 17.12+). Wlasciwosci partial z [ObservableProperty]
+         (CommunityToolkit.Mvvm) wymagaja C# 14, ktory na SDK 9 jest dostepny jako "preview". -->
+    <LangVersion>preview</LangVersion>
+  </PropertyGroup>
+</Project>
