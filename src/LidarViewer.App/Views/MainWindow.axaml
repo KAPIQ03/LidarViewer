@@ -57,8 +57,8 @@
                     <MenuItem Header="Start odbioru UDP" Command="{Binding StartLiveCommand}" />
                     <MenuItem Header="Stop odbioru UDP" Command="{Binding StopLiveCommand}" />
                     <Separator />
-                    <MenuItem Header="Nagrywaj..." Click="OnRecordClick" />
-                    <MenuItem Header="Zatrzymaj nagrywanie" Click="OnStopRecordingClick" />
+                    <MenuItem Header="Nagrywaj..." Click="OnRecordClick" IsEnabled="{Binding CanStartRecording}" />
+                    <MenuItem Header="Zatrzymaj nagrywanie" Click="OnStopRecordingClick" IsEnabled="{Binding IsRecording}" />
                 </MenuItem>
                 <MenuItem Header="_Narzędzia">
                     <MenuItem Header="Pomiar odległości" ToggleType="CheckBox" IsChecked="{Binding IsMeasuring, Mode=TwoWay}" />

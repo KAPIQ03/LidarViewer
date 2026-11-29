@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -20,6 +21,7 @@ public partial class MainViewModel
     private PcapWriter? _pcapWriter;
     private string? _pcapPath;
     private volatile string? _pcapError;
+    private long _velodynePacketCount;
 
     public bool IsRecording
     {
@@ -65,10 +67,18 @@ public partial class MainViewModel
             return;
         }
 
+        // Odtwarzanie rozumie tylko pakiety Velodyne - nagranie innego protokołu byłoby bezużyteczne.
+        if (!RecordsRawPackets)
+        {
+            Status = "Błąd: nagrywanie pcap działa tylko dla protokołu Velodyne.";
+            return;
+        }
+
         try
         {
             _pcapError = null;
             _pcapPath = path;
+            Interlocked.Exchange(ref _velodynePacketCount, 0);
             _pcapWriter = new PcapWriter(path, destinationPort: (ushort)(_receiver?.Port ?? LivePort));
             OnPropertyChanged(nameof(IsRecording));
             OnPropertyChanged(nameof(CanStartRecording));
@@ -91,6 +101,8 @@ public partial class MainViewModel
         try
         {
             writer.Write(payload.Span, time);
+            if (VelodyneDecoder.IsDataPacket(payload.Span))
+                Interlocked.Increment(ref _velodynePacketCount);
         }
         catch (Exception ex) when (ex is IOException or ObjectDisposedException)
         {
@@ -98,21 +110,32 @@ public partial class MainViewModel
         }
     }
 
-    public async Task StopRecordingAsync()
+    public Task StopRecordingAsync()
     {
-        if (_pcapWriter is { } pcapWriter)
-        {
-            _pcapWriter = null;
-            string? error = _pcapError;
-            long packets = pcapWriter.PacketCount;
-            pcapWriter.Dispose();
-            OnPropertyChanged(nameof(IsRecording));
-            OnPropertyChanged(nameof(CanStartRecording));
-            OnPropertyChanged(nameof(RecordInfo));
-            Status = error is null
-                ? $"Zapisano nagranie pcap: {_pcapPath} ({packets:N0} pakietów)."
-                : $"Błąd zapisu pcap: {error}";
+        StopRecording();
+        return Task.CompletedTask;
+    }
+
+    private void StopRecording()
+    {
+        if (_pcapWriter is not { } pcapWriter)
             return;
-        }
+
+        _pcapWriter = null;
+        string? error = _pcapError;
+        long packets = pcapWriter.PacketCount;
+        long velodynePackets = Interlocked.Read(ref _velodynePacketCount);
+        pcapWriter.Dispose();
+        OnPropertyChanged(nameof(IsRecording));
+        OnPropertyChanged(nameof(CanStartRecording));
+        OnPropertyChanged(nameof(RecordInfo));
+
+        if (error is not null)
+            Status = $"Błąd zapisu pcap: {error}";
+        else if (velodynePackets == 0)
+            Status = $"Uwaga: nagranie {Path.GetFileName(_pcapPath)} nie zawiera pakietów danych Velodyne " +
+                     $"({packets:N0} innych pakietów) i nie da się go odtworzyć. Sprawdź port, zaporę systemu i czy czujnik nadaje.";
+        else
+            Status = $"Zapisano nagranie pcap: {_pcapPath} ({packets:N0} pakietów).";
     }
 }

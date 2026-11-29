@@ -11,6 +11,16 @@ public class VelodyneDecoder : IPacketDecoder
     public const ushort UpperBank = 0xEEFF;
     public const ushort LowerBank = 0xDDFF;
 
+    /// <summary>Czy datagram wygląda na pakiet danych Velodyne (1206 B, znacznik bloku 0xFFEE/0xFFDD).</summary>
+    public static bool IsDataPacket(ReadOnlySpan<byte> payload)
+    {
+        if (payload.Length != PacketSize)
+            return false;
+
+        ushort header = BinaryPrimitives.ReadUInt16LittleEndian(payload);
+        return header is UpperBank or LowerBank;
+    }
+
     private const int ChannelsPerBlock = 32;
     private const int ChannelSize = 3;
     private const int DataOffset = 4;
