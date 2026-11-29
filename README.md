@@ -23,7 +23,9 @@ Zaimplementowane na branchu `feat/lidar-toolkit`:
 
 ## Uruchomienie
 
-Wymagane SDK .NET 9 lub nowsze (SDK 10 tez zbuduje projekt).
+Wymagane SDK .NET 9 (dowolne 9.0.x, `global.json`). SDK musi byc w wersji 9 nawet przy
+zainstalowanym SDK 10 - Visual Studio 2022 nie potrafi uzyc SDK 10 i zglasza
+„Nie mozna znalezc okreslonego zestawu SDK Microsoft.NET.Sdk”.
 
 ```bash
 dotnet run --project src/LidarViewer.App
